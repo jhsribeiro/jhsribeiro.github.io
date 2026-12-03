@@ -32,8 +32,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build with Next.js
-        env:
-          PAGES_BASE_PATH: /portifolio
         run: pnpm build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
