@@ -1,0 +1,211 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ArrowDown, ArrowRight, CodeXml as Github, ContactRound as Linkedin, Sun, Moon, Menu, X, Database, Sparkles, Code2, ShieldCheck, GraduationCap, Award, MapPin, Check, MessageCircle, AudioLines, ScanLine, Network } from 'lucide-react';
+
+const links = {
+  github: 'https://github.com/jhsribeiro',
+  linkedin: 'https://www.linkedin.com/in/jhiovanaribeiro/',
+  certificates: 'https://drive.google.com/drive/folders/1EBP5fzGm2ZcRvnsKfFjZtguqrEA8q0Qs?usp=sharing',
+};
+const categories = ['Todos', 'IA & LLMs', 'Engenharia de Dados', 'Machine Learning'];
+const projects = [
+  {
+    title: 'RemedIA', subtitle: 'SUS Cidadão', categories: ['IA & LLMs', 'Engenharia de Dados'],
+    description: 'Da documentação oficial à informação acessível. Um sistema RAG com rastreabilidade, avaliação e cuidado com dados sensíveis.',
+    metric: '96,3%', metricLabel: 'Hit@5 no conjunto dev', icon: Sparkles, color: 'orange',
+    stack: ['Python', 'ChromaDB', 'Gemini', 'RAG Híbrido'],
+    problem: 'Transformar documentos oficiais do SUS em respostas úteis e rastreáveis, reduzindo a dificuldade de localizar informações e preservando dados pessoais.',
+    solution: 'Pipeline auditável nas camadas raw, bronze, silver e gold. Ingestão de 20 documentos oficiais (366 páginas), segmentados em 2.728 chunks. Recuperação lexical, vetorial e híbrida com ChromaDB e geração com Gemini.',
+    results: 'Hit@5 de 96,3% no conjunto de desenvolvimento. Avaliação com golden set de 120 casos e métricas BLEU/ROUGE, com proteção LGPD. O resultado é específico do conjunto dev, não uma garantia em produção.',
+  },
+  {
+    title: 'Checa AI', subtitle: 'Verificação no WhatsApp', categories: ['IA & LLMs', 'Engenharia de Dados'],
+    description: 'Tecnologia contra a desinformação. Checagem de notícias no WhatsApp com classificação e explicações contextualizadas.',
+    metric: '3 bases', metricLabel: 'brasileiras harmonizadas', icon: MessageCircle, color: 'green',
+    stack: ['FastAPI', 'PostgreSQL', 'BERTimbau', 'Redis'],
+    problem: 'Aproximar a verificação de notícias das pessoas no WhatsApp, com explicações compreensíveis e tratamento responsável de dados.',
+    solution: 'Arquitetura Hexagonal em FastAPI, integrada à Evolution API. Redis Streams com Outbox Pattern e PostgreSQL para o fluxo de mensagens. BERTimbau na classificação e Gemini na explicabilidade híbrida em JSON estrito.',
+    results: 'Harmonização de 3 bases brasileiras sem data leakage e anonimização alinhada à LGPD. Ecossistema de classificação e explicabilidade integrado; não foi informada uma métrica de acurácia.',
+  },
+  {
+    title: 'Spotify Popularity', subtitle: 'Prediction', categories: ['Machine Learning'],
+    description: 'O que torna uma música popular? Análise exploratória e modelos preditivos com validação sem vazamento de dados.',
+    metric: 'Sem leakage', metricLabel: 'na validação cruzada', icon: AudioLines, color: 'purple',
+    stack: ['Python', 'Pandas', 'Scikit-learn'],
+    problem: 'Investigar os fatores relacionados à popularidade musical e construir um processo confiável de modelagem preditiva.',
+    solution: 'Análise exploratória com Pandas e modelagem com Scikit-learn. Encoding de categorias realizado dentro da validação cruzada para impedir que informações de validação contaminem o treinamento.',
+    results: 'Fluxo de análise e predição com prevenção de data leakage. As métricas numéricas de desempenho não foram disponibilizadas.',
+  },
+  {
+    title: 'Detecção de Fraude', subtitle: 'Dossiê analítico', categories: ['Machine Learning', 'Engenharia de Dados'],
+    description: 'Além da acurácia: uma investigação sobre confiança, erros de classificação e riscos operacionais.',
+    metric: 'FP / FN', metricLabel: 'análise de riscos', icon: ScanLine, color: 'blue',
+    stack: ['Python', 'Análise de Dados', 'Matriz de Confiança'],
+    problem: 'Entender as consequências de decisões incorretas em sistemas de detecção de fraude, considerando riscos para a operação.',
+    solution: 'Investigação analítica e construção de matriz de confiança para examinar falsos positivos, falsos negativos e seus impactos.',
+    results: 'Dossiê voltado à avaliação crítica de riscos operacionais. Sem atribuir ao estudo uma redução de fraude ou precisão não mensurada.',
+  },
+  {
+    title: 'AI Beyond LLM', subtitle: 'Clustering & outliers', categories: ['Machine Learning'],
+    description: 'Inteligência artificial além dos modelos de linguagem. Descoberta de padrões com aprendizado não supervisionado.',
+    metric: 'DBSCAN', metricLabel: 'segmentação por densidade', icon: Network, color: 'pink',
+    stack: ['Python', 'DBSCAN', 'Machine Learning'],
+    problem: 'Identificar agrupamentos e observações atípicas sem depender de rótulos prévios ou modelos de linguagem.',
+    solution: 'Segmentação não supervisionada com DBSCAN, utilizando densidade para separar agrupamentos e identificar pontos de ruído.',
+    results: 'Detecção exploratória de padrões e outliers sem uso de LLMs. Não foram informados escores quantitativos de qualidade dos clusters.',
+  },
+];
+type Project = typeof projects[number];
+const pillars = [
+  { icon: Sparkles, name: 'IA Generativa & Agentes', skills: ['Google Gemini API', 'LangChain', 'LangGraph', 'RAG Híbrido', 'ChromaDB', 'Qdrant', 'Engenharia de Prompt', 'BLEU / ROUGE'] },
+  { icon: Database, name: 'Dados, Bancos & BI', skills: ['Python', 'Pandas', 'NumPy', 'SQL', 'PostgreSQL', 'SAP HANA', 'ETL & Data Cleaning', 'Modelagem de Dados', 'Power BI', 'Excel Avançado'] },
+  { icon: Code2, name: 'Engenharia & Back-end', skills: ['FastAPI', 'Node.js & Express', 'Redis Streams', 'Docker', 'Pytest', 'Git & GitHub', 'Spec-Driven Development'] },
+  { icon: ShieldCheck, name: 'Cloud & Governança', skills: ['Google Cloud (GCP)', 'Oracle Cloud (OCI)', 'Linux / Bash', 'LGPD & Anonimização', 'Langfuse'] },
+];
+const certificates = [
+  ['InsurMinds — Agentes Inteligentes com Redes Generativas', 'I2A2', '72h · 2026'],
+  ['ONE AI FOR TECH — Dados, RAG Avançado, Nivelamento e OCI', 'Alura', '25h + 48h + 18h'],
+  ['Engenharia de Prompt & Introdução ao ML com Python', 'USP / ESALQ', '16h · 2026 · 100% frequência'],
+  ['Ciclo Preparatório do Programa Lighthouse', 'Indicium', '60h · 2026'],
+  ['Desenvolvimento Back-End JavaScript', 'Instituto Federal de Brasília', '200h · 2025'],
+  ['EF SET English Certificate', 'EF SET', 'B1 Intermediate'],
+];
+const iconClass = 'h-5 w-5 shrink-0';
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+
+function DataOrbit() {
+  return <div className="relative mx-auto w-full max-w-[470px] aspect-square" aria-label="Ilustração de conexões entre dados, engenharia e inteligência artificial" role="img">
+    <svg viewBox="0 0 460 460" className="h-full w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".18" /></pattern>
+        <radialGradient id="orb"><stop stopColor="#ffedce" /><stop offset=".55" stopColor="#fca171" /><stop offset="1" stopColor="#dc5528" /></radialGradient>
+        <pattern id="orbGrid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#9d3f20" strokeWidth=".5" /></pattern>
+        <clipPath id="orbClip"><circle cx="235" cy="222" r="77" /></clipPath>
+      </defs>
+      <rect width="460" height="460" fill="url(#dots)" />
+      <g fill="none" stroke="currentColor" strokeOpacity=".17">
+        <circle cx="235" cy="222" r="133" strokeDasharray="3 6" /><circle cx="235" cy="222" r="192" />
+        <ellipse cx="235" cy="222" rx="204" ry="85" transform="rotate(-35 235 222)" />
+        <ellipse cx="235" cy="222" rx="194" ry="76" transform="rotate(39 235 222)" />
+        <path d="M235 20V425M30 222H440" strokeDasharray="3 7" />
+      </g>
+      <circle cx="235" cy="222" r="85" fill="#e8723c" opacity=".1" />
+      <circle cx="235" cy="222" r="77" fill="url(#orb)" />
+      <g clipPath="url(#orbClip)"><circle cx="235" cy="222" r="77" fill="url(#orbGrid)" /><g fill="none" stroke="#9d3f20" strokeWidth=".6" opacity=".5"><ellipse cx="235" cy="222" rx="37" ry="77" /><ellipse cx="235" cy="222" rx="61" ry="77" /><ellipse cx="235" cy="222" rx="77" ry="30" /><ellipse cx="235" cy="222" rx="77" ry="57" /></g></g>
+      <g fill="#d45a30"><circle cx="81" cy="334" r="5" /><circle cx="400" cy="118" r="4" /><circle cx="346" cy="379" r="4" /></g>
+    </svg>
+    {[['DADOS', 'left-[6%] top-[20%]', Database], ['IA GENERATIVA', 'right-[-1%] top-[45%]', Sparkles], ['ENGENHARIA', 'left-[19%] bottom-[9%]', Code2]].map(([label, position, Icon]) => {
+      const Symbol = Icon as typeof Database;
+      return <div key={String(label)} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-3 shadow-sm`}><Symbol className="h-4 w-4 text-[var(--accent)]" /><span className="font-mono text-xs tracking-wider">{String(label)}</span></div>;
+    })}
+    <span className="absolute right-4 top-2 font-mono text-xs text-[var(--muted)]">IDEIAS → IMPACTO</span>
+  </div>;
+}
+
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const Icon = project.icon;
+  const palettes: Record<string, string> = { orange: 'bg-[#fae7dd] text-[#a54425]', green: 'bg-[#e5eee5] text-[#376546]', purple: 'bg-[#eae5f3] text-[#685287]', blue: 'bg-[#e3ebf2] text-[#3d6486]', pink: 'bg-[#f4e5ea] text-[#8b4f67]' };
+  return <article className="group flex min-w-0 flex-col rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <div className="mb-6 flex items-start justify-between"><div className={`rounded-xl p-3 ${palettes[project.color]}`}><Icon className="h-6 w-6" aria-hidden="true" /></div><span className="font-mono text-xs text-[var(--muted)]">0{index + 1} / PROJETO</span></div>
+    <div className="mb-3 flex flex-wrap gap-2">{project.categories.map(c => <span key={c} className="rounded border border-[var(--line)] px-2 py-1 font-mono text-xs text-[var(--muted)]">{c}</span>)}</div>
+    <h3 className="text-2xl font-semibold tracking-tight">{project.title} <span className="text-[var(--muted)]">— {project.subtitle}</span></h3>
+    <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{project.description}</p>
+    <div className="my-5 flex items-baseline gap-3 border-y border-[var(--line)] py-4"><strong className="text-xl tracking-tight">{project.metric}</strong><span className="text-xs text-[var(--muted)]">{project.metricLabel}</span></div>
+    <div className="mb-5 flex flex-wrap gap-x-3 gap-y-2 font-mono text-xs text-[var(--muted)]">{project.stack.map(s => <span key={s}>{s}</span>)}</div>
+    <button onClick={onOpen} className="mt-auto flex min-h-11 items-center justify-between border-t border-[var(--line)] pt-3 text-sm font-semibold">Explorar case study <ArrowUpRight className={`${iconClass} text-[var(--accent)] transition group-hover:translate-x-1`} /></button>
+  </article>;
+}
+
+export default function App() {
+  const [dark, setDark] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [filter, setFilter] = useState('Todos');
+  const [active, setActive] = useState('Início');
+  const [selected, setSelected] = useState<Project | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    document.documentElement.lang = 'pt-BR';
+    document.title = 'Jhiovana Ribeiro — Dados & IA Generativa';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    let stored: string | null = null;
+    try { stored = localStorage.getItem('jr-theme'); } catch {}
+    setDark(stored ? stored === 'dark' : media.matches);
+    const update = () => { try { if (!localStorage.getItem('jr-theme')) setDark(media.matches); } catch { setDark(media.matches); } };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (selected) { dialog.current?.showModal(); document.body.style.overflow = 'hidden'; }
+    return () => { document.body.style.overflow = ''; };
+  }, [selected]);
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) setActive(e.target.getAttribute('data-nav') || 'Início');
+    }), { rootMargin: '-15% 0px -65% 0px' });
+    document.querySelectorAll('[data-nav]').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  function toggleTheme() {
+    setDark(!dark);
+    try { localStorage.setItem('jr-theme', dark ? 'light' : 'dark'); } catch {}
+  }
+  function closeCase() { dialog.current?.close(); setSelected(null); trigger.current?.focus(); }
+  const nav = [['Início', 'inicio'], ['Sobre', 'sobre'], ['Projetos', 'projetos'], ['Habilidades', 'habilidades'], ['Certificações', 'certificacoes']];
+  const visible = projects.filter(p => filter === 'Todos' || p.categories.includes(filter));
+  return <div data-theme={dark ? 'dark' : 'light'} className="min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-[var(--ink)] transition-colors selection:bg-orange-200 selection:text-stone-900 [--accent:#bd4926] [--bg:#f8f7f3] [--ink:#272923] [--line:#dedfd7] [--muted:#63655e] [--surface:#fdfcf9] data-[theme=dark]:[--accent:#ff9b75] data-[theme=dark]:[--bg:#191c19] data-[theme=dark]:[--ink:#f2f1e9] data-[theme=dark]:[--line:#3c423b] data-[theme=dark]:[--muted:#bec3b8] data-[theme=dark]:[--surface:#222621]">
+    <a href="#conteudo" className="fixed left-4 top-[-100px] z-50 rounded bg-[var(--ink)] p-4 text-[var(--bg)] focus:top-4">Pular para o conteúdo</a>
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-lg">
+      <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between gap-4 px-6 lg:px-10">
+        <a href="#inicio" aria-label="Jhiovana Ribeiro — início" className="flex min-h-11 items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--ink)] font-mono text-sm font-bold text-[var(--bg)]">jr<span className="text-orange-500">.</span></span><span className="text-sm font-semibold tracking-tight">jhiovana ribeiro<span className="text-[var(--accent)]">.</span></span></a>
+        <nav aria-label="Navegação principal" className="hidden items-center gap-7 lg:flex">{nav.map(([name, id]) => <a key={id} href={`#${id}`} aria-current={active === name ? 'location' : undefined} className={`flex min-h-11 items-center text-sm ${active === name ? 'font-semibold text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--accent)]'}`}>{name}</a>)}</nav>
+        <div className="flex items-center gap-3"><button onClick={toggleTheme} aria-label={dark ? 'Ativar tema claro' : 'Ativar tema escuro'} aria-pressed={dark} className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--line)]">{dark ? <Sun className={iconClass} /> : <Moon className={iconClass} />}</button><a href="#contato" className="hidden min-h-11 items-center gap-3 rounded-lg bg-[var(--ink)] px-4 text-sm text-[var(--bg)] md:flex">Vamos conversar <ArrowUpRight className="h-4 w-4" /></a><button onClick={() => setMenu(!menu)} aria-label="Abrir navegação" aria-expanded={menu} className="min-h-11 min-w-11 lg:hidden">{menu ? <X className={iconClass} /> : <Menu className={iconClass} />}</button></div>
+      </div>
+      {menu && <nav aria-label="Navegação móvel" className="grid border-t border-[var(--line)] px-6 pb-4 lg:hidden">{nav.map(([name, id]) => <a className="flex min-h-11 items-center text-sm" key={id} href={`#${id}`} onClick={() => setMenu(false)}>{name}</a>)}</nav>}
+    </header>
+    <main id="conteudo" className="mx-auto max-w-[1240px] px-6 pt-20 lg:px-10">
+      <section id="inicio" data-nav="Início" className="scroll-mt-24 pb-8 pt-14 md:pt-20">
+        <div className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr]">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2 font-mono text-xs"><span className="h-1.5 w-1.5 rounded-full bg-[#55845e]" /> DISPONÍVEL PARA NOVAS CONEXÕES</span>
+            <p className="mb-3 mt-8 text-base text-[var(--muted)]">Olá, eu sou a Jhiovana <span className="text-[var(--accent)]">✳</span></p>
+            <h1 className="text-[clamp(2.7rem,4.6vw,4.3rem)] font-semibold leading-[1.1] tracking-[-0.055em]">Dados que conectam.<br />Inteligência que<br /><span className="font-serif font-normal italic text-[var(--accent)]">gera impacto.</span></h1>
+            <h2 className="mt-6 text-sm font-medium tracking-wide">Dados, Banco de Dados <span className="mx-1 text-[var(--accent)]">&</span> IA Generativa</h2>
+            <p className="mt-4 max-w-[475px] text-base leading-7 text-[var(--muted)]">Transformo dados desestruturados em pipelines auditáveis, sistemas de RAG avaliados e soluções práticas com agentes de IA.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><a href="#projetos" className="flex min-h-12 items-center gap-7 rounded-lg bg-[var(--accent)] px-5 text-sm font-medium text-[var(--bg)] data-[none]:text-white">Explorar projetos <ArrowDown className="h-4 w-4" /></a><a href={links.github} {...external} className="flex min-h-12 items-center gap-3 rounded-lg border border-[var(--line)] px-5 text-sm"><Github className="h-4 w-4" /> GitHub <ArrowUpRight className="h-4 w-4" /></a></div>
+            <div className="mt-7 flex items-center gap-5 text-xs text-[var(--muted)]"><span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> Brasília, Brasil</span><span className="h-3 border-l border-[var(--line)]" /><a href={links.linkedin} {...external} className="flex min-h-11 items-center gap-1.5"><Linkedin className="h-3.5 w-3.5" /> Vamos nos conectar <ArrowUpRight className="h-3.5 w-3.5" /></a></div>
+          </div>
+          <div className="min-w-0 px-2 pb-6"><DataOrbit /><div className="mt-1 flex justify-center gap-2 font-mono text-xs text-[var(--muted)]"><span className="text-[var(--accent)]">&lt;/&gt;</span> Construindo com propósito. Validando com dados.</div></div>
+        </div>
+        <div className="mt-12 grid grid-cols-2 divide-x divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--surface)] py-6 md:grid-cols-4">
+          {[[`${projects.length.toString().padStart(2, '0')}`, 'projetos de ponta a ponta'], [projects[0].metric, 'Hit@5 · RAG RemedIA'], ['2.728', 'chunks documentais processados'], ['120', 'casos no golden set']].map(([value, label]) => <div key={label} className="px-5 py-2 md:px-7"><strong className="text-3xl font-medium tracking-tight">{value}<span className="ml-1 text-[var(--accent)]">↗</span></strong><p className="mt-1 text-xs text-[var(--muted)]">{label}</p></div>)}
+        </div>
+      </section>
+      <section id="projetos" data-nav="Projetos" className="scroll-mt-24 py-14">
+        <SectionTitle number="01" eyebrow="PROJETOS SELECIONADOS" title="Da hipótese à solução." description="Problemas reais. Decisões técnicas. Resultados que podem ser avaliados." />
+        <div className="mb-7 mt-7 flex flex-wrap items-center justify-between gap-4"><div className="flex flex-wrap gap-2" aria-label="Filtrar projetos">{categories.map(c => <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)} className={`min-h-11 rounded-lg border px-4 text-sm transition ${filter === c ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]' : 'border-[var(--line)] hover:border-[var(--muted)]'}`}>{c}{c === 'Todos' && <span className="ml-2 text-xs">{projects.length}</span>}</button>)}</div><span aria-live="polite" className="font-mono text-xs text-[var(--muted)]">{visible.length.toString().padStart(2, '0')} PROJETOS</span></div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{visible.map(p => <ProjectCard key={p.title} project={p} index={projects.indexOf(p)} onOpen={() => { trigger.current = document.activeElement as HTMLElement; setSelected(p); }} />)}</div>
+        <a href={links.github} {...external} className="mx-auto mt-7 flex min-h-11 w-fit items-center gap-3 text-sm text-[var(--muted)]"><Github className={iconClass} /> Mais código, experimentos e aprendizados no GitHub <ArrowUpRight className="h-4 w-4" /></a>
+      </section>
+      <section id="sobre" data-nav="Sobre" className="grid scroll-mt-24 gap-10 border-t border-[var(--line)] py-16 md:grid-cols-2">
+        <div><SectionTitle number="02" eyebrow="SOBRE MIM" title="Curiosidade como ponto de partida. Dados como direção." /><p className="mt-6 text-base leading-7 text-[var(--muted)]">Sou Jhiovana Silva Ribeiro, desenvolvedora com foco em Dados, Banco de Dados e Inteligência Artificial Generativa. Gosto de conectar a organização dos dados à construção de soluções que façam sentido para as pessoas.</p><p className="mt-4 text-base leading-7 text-[var(--muted)]">Meu trabalho une engenharia, avaliação e governança: da qualidade na ingestão à explicabilidade dos resultados. Acredito em IA com contexto, responsabilidade e evidências.</p></div>
+        <div className="space-y-5">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><GraduationCap className={`${iconClass} mb-4 text-[var(--accent)]`} /><span className="font-mono text-xs text-[var(--muted)]">FORMAÇÃO ACADÊMICA</span><h3 className="mt-2 text-lg font-semibold">Banco de Dados e Armazenamento Big Data</h3><p className="mt-2 text-sm text-[var(--muted)]">Superior de Tecnologia · Centro Universitário IESB</p><div className="mb-2 mt-5 flex justify-between text-xs"><span>80% concluído</span><span>Abril de 2027</span></div><div role="progressbar" aria-label="Graduação concluída" aria-valuenow={80} aria-valuemin={0} aria-valuemax={100} className="h-1.5 rounded-full bg-[var(--line)]"><div className="h-full w-4/5 rounded-full bg-[var(--accent)]" /></div></div>
+          <div className="rounded-xl border border-[var(--line)] p-6"><Sparkles className={`${iconClass} mb-4 text-[var(--accent)]`} /><span className="font-mono text-xs text-[var(--muted)]">EXPERIÊNCIA PRÁTICA</span><h3 className="mt-2 text-lg font-semibold">Residência em Inteligência Artificial</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Instituto Eldorado & Universidade de Brasília (UnB)<br />PBIA · Ministério da Ciência, Tecnologia e Inovação</p></div>
+        </div>
+      </section>
+      <section id="habilidades" data-nav="Habilidades" className="scroll-mt-24 border-t border-[var(--line)] py-16"><SectionTitle number="03" eyebrow="CAIXA DE FERRAMENTAS" title="Uma stack. Muitas possibilidades." description="Tecnologias que conectam dados confiáveis a aplicações inteligentes." /><div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{pillars.map(p => <div key={p.name} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5"><p.icon className="mb-5 h-6 w-6 text-[var(--accent)]" /><h3 className="mb-5 text-base font-semibold">{p.name}</h3><div className="flex flex-wrap gap-2">{p.skills.map(s => <span key={s} className="rounded-md border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--muted)]">{s}</span>)}</div></div>)}</div></section>
+      <section id="certificacoes" data-nav="Certificações" className="scroll-mt-24 border-t border-[var(--line)] py-16"><div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle number="04" eyebrow="APRENDIZADO CONTÍNUO" title="Conhecimento em movimento." /><a href={links.certificates} {...external} className="flex min-h-11 items-center gap-2 text-sm text-[var(--accent)]">Ver todos os certificados <ArrowUpRight className={iconClass} /></a></div><div className="mt-8 grid gap-x-8 md:grid-cols-2">{certificates.map(([name, org, date]) => <a key={name} href={links.certificates} {...external} className="group flex min-h-32 items-start gap-4 border-b border-[var(--line)] py-6"><div className="rounded-lg border border-[var(--line)] p-2.5"><Award className={`${iconClass} text-[var(--accent)]`} /></div><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold leading-6 group-hover:text-[var(--accent)]">{name}</h3><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{org} · {date}</p></div><ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted)]" /></a>)}</div></section>
+      <section id="contato" className="mb-14 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center md:py-16"><span className="font-mono text-xs tracking-widest text-[var(--accent)]">VAMOS CONSTRUIR ALGO RELEVANTE?</span><h2 className="mx-auto mt-5 max-w-2xl text-4xl font-medium leading-tight tracking-tight md:text-5xl">A próxima conexão pode<br />gerar um grande <span className="font-serif italic text-[var(--accent)]">impacto.</span></h2><p className="mx-auto mt-5 max-w-lg text-base leading-7 text-[var(--muted)]">Aberta a oportunidades, colaborações e boas conversas sobre dados e inteligência artificial.</p><div className="mt-7 flex flex-wrap justify-center gap-3"><a href={links.linkedin} {...external} className="flex min-h-12 items-center gap-4 rounded-lg bg-[var(--ink)] px-6 text-sm text-[var(--bg)]"><Linkedin className={iconClass} /> Conversar no LinkedIn <ArrowUpRight className="h-4 w-4" /></a><a href={links.github} {...external} className="flex min-h-12 items-center gap-3 rounded-lg border border-[var(--line)] px-5 text-sm"><Github className={iconClass} /> GitHub</a></div></section>
+    </main>
+    <footer className="border-t border-[var(--line)]"><div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[var(--muted)] lg:px-10"><p>© {new Date().getFullYear()} Jhiovana Ribeiro. Feito com propósito.</p><span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[var(--accent)]" /> Dados. Código. Impacto.</span><a href="#inicio" className="flex min-h-11 items-center gap-2">Voltar ao topo <ArrowUpRight className="h-4 w-4" /></a></div></footer>
+    <dialog ref={dialog} aria-modal="true" aria-labelledby="case-title" onCancel={e => { e.preventDefault(); closeCase(); }} onClick={e => { if (e.target === e.currentTarget) closeCase(); }} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl backdrop:bg-black/60 md:p-10">
+      {selected && <><div className="flex items-start justify-between gap-4"><span className="font-mono text-xs text-[var(--accent)]">CASE STUDY / {selected.categories.join(' + ')}</span><button autoFocus onClick={closeCase} aria-label="Fechar case study" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--line)]"><X className={iconClass} /></button></div><h2 id="case-title" className="mt-4 text-3xl font-semibold tracking-tight">{selected.title}</h2><p className="mt-2 text-base text-[var(--muted)]">{selected.subtitle}</p><div className="my-6 rounded-lg border border-[var(--line)] p-4"><strong className="text-2xl text-[var(--accent)]">{selected.metric}</strong><p className="mt-1 text-sm text-[var(--muted)]">{selected.metricLabel}</p></div>{[['01', 'O problema', selected.problem], ['02', 'Solução & arquitetura', selected.solution], ['03', 'Resultados & avaliação', selected.results]].map(([n, title, text]) => <section key={n} className="mt-6"><h3 className="text-lg font-semibold"><span className="mr-3 font-mono text-xs text-[var(--accent)]">{n}</span>{title}</h3><p className="mt-3 text-sm leading-7 text-[var(--muted)]">{text}</p></section>)}<h3 className="mb-3 mt-6 text-lg font-semibold">Stack técnica</h3><div className="flex flex-wrap gap-2">{selected.stack.map(s => <span key={s} className="rounded border border-[var(--line)] px-3 py-2 text-sm">{s}</span>)}</div><a href={links.github} {...external} className="mt-7 flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--accent)]">Explorar perfil no GitHub <ArrowRight className={iconClass} /></a></>}
+    </dialog>
+  </div>;
+}
+
+function SectionTitle({ number, eyebrow, title, description }: { number: string; eyebrow: string; title: string; description?: string }) {
+  return <div><div className="mb-4 flex items-center gap-3 font-mono text-xs tracking-[.12em]"><span className="text-[var(--accent)]">{number} /</span><span className="text-[var(--muted)]">{eyebrow}</span></div><h2 className="text-3xl font-semibold leading-tight tracking-[-.04em] md:text-[36px]">{title}</h2>{description && <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{description}</p>}</div>;
+}
