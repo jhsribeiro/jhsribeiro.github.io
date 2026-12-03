@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowDown, ArrowRight, CodeXml as Github, ContactRound as Linkedin, Sun, Moon, Menu, X, Database, Sparkles, Code2, ShieldCheck, GraduationCap, Award, MapPin, Check, MessageCircle, AudioLines, ScanLine, Network } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, ArrowRight, CodeXml as Github, ContactRound as Linkedin, Sun, Moon, Menu, X, Database, Sparkles, Code2, ShieldCheck, GraduationCap, Award, MapPin, Check, MessageCircle, AudioLines, Network } from 'lucide-react';
 
 const links = {
   github: 'https://github.com/jhsribeiro',
   linkedin: 'https://www.linkedin.com/in/jhiovanaribeiro/',
   certificates: 'https://drive.google.com/drive/folders/1EBP5fzGm2ZcRvnsKfFjZtguqrEA8q0Qs?usp=sharing',
 };
-const categories = ['Todos', 'IA & LLMs', 'Engenharia de Dados', 'Machine Learning'];
+const categories = ['Todos', 'IA & LLMs', 'Engenharia de Dados', 'Machine Learning', 'Back-end & APIs'];
 const projects = [
   {
     title: 'RemedIA', subtitle: 'SUS Cidadão', categories: ['IA & LLMs', 'Engenharia de Dados'],
@@ -18,6 +18,36 @@ const projects = [
     problem: 'Transformar documentos oficiais do SUS em respostas úteis e rastreáveis, reduzindo a dificuldade de localizar informações e preservando dados pessoais.',
     solution: 'Pipeline auditável nas camadas raw, bronze, silver e gold. Ingestão de 20 documentos oficiais (366 páginas), segmentados em 2.728 chunks. Recuperação lexical, vetorial e híbrida com ChromaDB e geração com Gemini.',
     results: 'Hit@5 de 96,3% no conjunto de desenvolvimento. Avaliação com golden set de 120 casos e métricas BLEU/ROUGE, com proteção LGPD. O resultado é específico do conjunto dev, não uma garantia em produção.',
+  },
+  {
+    title: 'YARIS Agent',
+    subtitle: 'Assistente corporativo com RAG',
+    categories: ['IA & LLMs'],
+    description: 'Conhecimento interno com contexto e fontes. Agente com LangGraph, busca por departamento e execução com Gemini ou modelos locais via Ollama.',
+    metric: '22 documentos',
+    metricLabel: 'na base de conhecimento',
+    icon: Network,
+    color: 'purple',
+    stack: ['Python', 'LangGraph', 'LangChain', 'ChromaDB', 'Gemini', 'Ollama', 'Streamlit', 'OCI'],
+    problem: 'Centralizar processos operacionais, políticas e dúvidas de colaboradores em uma base consultável. O YARIS evoluiu do plano de negócios acadêmico da Yara Ltda., empresa de moda consciente concebida no curso Técnico em Administração, para o Desafio Final Alura Agent do programa ONE + Alura.',
+    solution: 'Stateful RAG com LangGraph: interface Streamlit → recuperação no ChromaDB com filtro por departamento → geração de resposta com fontes. A base reúne 22 documentos Markdown: 7 processos operacionais, 9 políticas e 6 guias/FAQs. Integração com Gemini na nuvem ou Ollama em execução local, histórico na sessão e tratamento de perguntas sem correspondência na base. Inclui regras de comunicação corporativa, tratamento de limites de cota e diagnóstico de indisponibilidade dos modelos locais.',
+    results: 'Suíte documentada de 24 testes unitários e de integração com pytest, cobrindo aliases do banco vetorial, construção e transições do grafo, nós, prompts, compliance e classificação por setor. Implantação documentada em OCI Compute com Ubuntu e gerenciamento via systemd. A disponibilidade atual do serviço não foi verificada; não são declaradas métricas de acurácia ou redução de tempo de atendimento.',
+    repository: 'https://github.com/jhsribeiro/yaris-agent',
+  },
+  {
+    title: 'Agente Financeiro RAG',
+    subtitle: 'Governança & análise documental',
+    categories: ['IA & LLMs'],
+    description: 'Consultas ao relatório financeiro Petrobras 3T25 com busca semântica e decisões de fluxo para tratar perguntas ambíguas ou sem evidências na base.',
+    metric: '3 caminhos',
+    metricLabel: 'resposta, contexto ou dado ausente',
+    icon: Database,
+    color: 'blue',
+    stack: ['Python', 'LangGraph', 'LangChain', 'FAISS', 'Gemini', 'PyMuPDF', 'Jupyter'],
+    problem: 'Apoiar a consulta de informações financeiras em documentos oficiais, com foco em governança estratégica, auditoria técnica e suporte à decisão. A base utilizada é o relatório Desempenho Financeiro Petrobras 3T25. O projeto é alinhado ao contexto de supervisão de estatais, sem indicar adoção oficial pelo Ministério de Minas e Energia.',
+    solution: 'Agente em Jupyter Notebook com extração de PDF por pypdf/PyMuPDF, indexação vetorial local com FAISS e embeddings gemini-embedding-001. O LangGraph orquestra o nó de análise e uma borda condicional: responder com o contexto recuperado, encaminhar perguntas vagas para pedir_contexto ou sinalizar ausência de evidências em info_nao_encontrada. O modelo de geração documentado é o Gemini 2.0 Flash.',
+    results: 'Entrega documentada de notebook com indexação e chat interativo, relatório de referência, requirements.txt, README e modelo de variáveis de ambiente. O fluxo contempla esclarecimento de perguntas ambíguas e sinalização de informação ausente como medidas para reduzir respostas sem base factual. Não foram fornecidos benchmarks de precisão, testes automatizados ou evidências de implantação em produção.',
+    repository: 'https://github.com/jhsribeiro/agente-financeiro-rag',
   },
   {
     title: 'Checa AI', subtitle: 'Verificação no WhatsApp', categories: ['IA & LLMs', 'Engenharia de Dados'],
@@ -36,24 +66,23 @@ const projects = [
     problem: 'Investigar os fatores relacionados à popularidade musical e construir um processo confiável de modelagem preditiva.',
     solution: 'Análise exploratória com Pandas e modelagem com Scikit-learn. Encoding de categorias realizado dentro da validação cruzada para impedir que informações de validação contaminem o treinamento.',
     results: 'Fluxo de análise e predição com prevenção de data leakage. As métricas numéricas de desempenho não foram disponibilizadas.',
+    repository: 'https://github.com/jhsribeiro/spotify-popularity-prediction',
   },
   {
-    title: 'Detecção de Fraude', subtitle: 'Dossiê analítico', categories: ['Machine Learning', 'Engenharia de Dados'],
-    description: 'Além da acurácia: uma investigação sobre confiança, erros de classificação e riscos operacionais.',
-    metric: 'FP / FN', metricLabel: 'análise de riscos', icon: ScanLine, color: 'blue',
-    stack: ['Python', 'Análise de Dados', 'Matriz de Confiança'],
-    problem: 'Entender as consequências de decisões incorretas em sistemas de detecção de fraude, considerando riscos para a operação.',
-    solution: 'Investigação analítica e construção de matriz de confiança para examinar falsos positivos, falsos negativos e seus impactos.',
-    results: 'Dossiê voltado à avaliação crítica de riscos operacionais. Sem atribuir ao estudo uma redução de fraude ou precisão não mensurada.',
-  },
-  {
-    title: 'AI Beyond LLM', subtitle: 'Clustering & outliers', categories: ['Machine Learning'],
-    description: 'Inteligência artificial além dos modelos de linguagem. Descoberta de padrões com aprendizado não supervisionado.',
-    metric: 'DBSCAN', metricLabel: 'segmentação por densidade', icon: Network, color: 'pink',
-    stack: ['Python', 'DBSCAN', 'Machine Learning'],
-    problem: 'Identificar agrupamentos e observações atípicas sem depender de rótulos prévios ou modelos de linguagem.',
-    solution: 'Segmentação não supervisionada com DBSCAN, utilizando densidade para separar agrupamentos e identificar pontos de ruído.',
-    results: 'Detecção exploratória de padrões e outliers sem uso de LLMs. Não foram informados escores quantitativos de qualidade dos clusters.',
+    title: 'Drive Easy',
+    subtitle: 'API de locação de veículos',
+    categories: ['Back-end & APIs'],
+    description: 'API RESTful para gestão de clientes, frota e locações. Modelagem relacional, controle de acesso por perfil e cálculo automático de valores.',
+    metric: '3 entidades',
+    metricLabel: 'usuários, carros e locações',
+    icon: Code2,
+    color: 'blue',
+    stack: ['Node.js', 'Express', 'PostgreSQL', 'Sequelize', 'JWT', 'bcrypt'],
+    problem: 'Organizar as operações de uma locadora, conectando usuários, veículos e locações. Separar as permissões de clientes e funcionários e restringir a consulta do cliente aos seus próprios registros.',
+    solution: 'API RESTful em Node.js e Express com arquitetura MVC: rotas → middlewares JWT/perfil → controllers → models Sequelize → PostgreSQL. Modelo relacional com usuários, carros e locações, versionado por 4 migrations e inicializado com 3 seeders. Autenticação JWT, hashing de senhas com bcrypt e cadastro de funcionários protegido por chave administrativa. O valor da locação é calculado pela diária e pelo período, com atualização automática da disponibilidade do veículo.',
+    results: 'Entrega de uma API para cadastro e autenticação, gestão de usuários e frota, registro e manutenção de locações e consulta isolada por cliente autenticado. O repositório reúne documentação e evidências visuais de testes de endpoints; não são declarados testes automatizados, métricas de desempenho ou implantação em produção.',
+    repository: 'https://github.com/jhsribeiro/sistema-aluguel-carros',
+    collaboration: 'Projeto colaborativo de Ester Alves, Isabela Marques, Jhiovana Silva Ribeiro e Thalita Soares, com orientação de Tiago Segato e parceria do Instituto Federal de Brasília (IFB) e Instituto HardwareBR. O material descreve as entregas da equipe, sem discriminar a autoria individual de cada funcionalidade.',
   },
 ];
 type Project = typeof projects[number];
@@ -179,7 +208,7 @@ export default function App() {
           <div className="min-w-0 px-2 pb-6"><DataOrbit /><div className="mt-1 flex justify-center gap-2 font-mono text-xs text-[var(--muted)]"><span className="text-[var(--accent)]">&lt;/&gt;</span> Construindo com propósito. Validando com dados.</div></div>
         </div>
         <div className="mt-12 grid grid-cols-2 divide-x divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--surface)] py-6 md:grid-cols-4">
-          {[[`${projects.length.toString().padStart(2, '0')}`, 'projetos de ponta a ponta'], [projects[0].metric, 'Hit@5 · RAG RemedIA'], ['2.728', 'chunks documentais processados'], ['120', 'casos no golden set']].map(([value, label]) => <div key={label} className="px-5 py-2 md:px-7"><strong className="text-3xl font-medium tracking-tight">{value}<span className="ml-1 text-[var(--accent)]">↗</span></strong><p className="mt-1 text-xs text-[var(--muted)]">{label}</p></div>)}
+          {[[`${projects.length.toString().padStart(2, '0')}`, 'projetos selecionados'], [projects[0].metric, 'Hit@5 · RAG RemedIA'], ['2.728', 'chunks documentais processados'], ['120', 'casos no golden set']].map(([value, label]) => <div key={label} className="px-5 py-2 md:px-7"><strong className="text-3xl font-medium tracking-tight">{value}<span className="ml-1 text-[var(--accent)]">↗</span></strong><p className="mt-1 text-xs text-[var(--muted)]">{label}</p></div>)}
         </div>
       </section>
       <section id="projetos" data-nav="Projetos" className="scroll-mt-24 py-14">
@@ -201,7 +230,40 @@ export default function App() {
     </main>
     <footer className="border-t border-[var(--line)]"><div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[var(--muted)] lg:px-10"><p>© {new Date().getFullYear()} Jhiovana Ribeiro. Feito com propósito.</p><span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[var(--accent)]" /> Dados. Código. Impacto.</span><a href="#inicio" className="flex min-h-11 items-center gap-2">Voltar ao topo <ArrowUpRight className="h-4 w-4" /></a></div></footer>
     <dialog ref={dialog} aria-modal="true" aria-labelledby="case-title" onCancel={e => { e.preventDefault(); closeCase(); }} onClick={e => { if (e.target === e.currentTarget) closeCase(); }} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl backdrop:bg-black/60 md:p-10">
-      {selected && <><div className="flex items-start justify-between gap-4"><span className="font-mono text-xs text-[var(--accent)]">CASE STUDY / {selected.categories.join(' + ')}</span><button autoFocus onClick={closeCase} aria-label="Fechar case study" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--line)]"><X className={iconClass} /></button></div><h2 id="case-title" className="mt-4 text-3xl font-semibold tracking-tight">{selected.title}</h2><p className="mt-2 text-base text-[var(--muted)]">{selected.subtitle}</p><div className="my-6 rounded-lg border border-[var(--line)] p-4"><strong className="text-2xl text-[var(--accent)]">{selected.metric}</strong><p className="mt-1 text-sm text-[var(--muted)]">{selected.metricLabel}</p></div>{[['01', 'O problema', selected.problem], ['02', 'Solução & arquitetura', selected.solution], ['03', 'Resultados & avaliação', selected.results]].map(([n, title, text]) => <section key={n} className="mt-6"><h3 className="text-lg font-semibold"><span className="mr-3 font-mono text-xs text-[var(--accent)]">{n}</span>{title}</h3><p className="mt-3 text-sm leading-7 text-[var(--muted)]">{text}</p></section>)}<h3 className="mb-3 mt-6 text-lg font-semibold">Stack técnica</h3><div className="flex flex-wrap gap-2">{selected.stack.map(s => <span key={s} className="rounded border border-[var(--line)] px-3 py-2 text-sm">{s}</span>)}</div><a href={links.github} {...external} className="mt-7 flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--accent)]">Explorar perfil no GitHub <ArrowRight className={iconClass} /></a></>}
+      {selected && <>
+        <div className="flex items-start justify-between gap-4">
+          <span className="font-mono text-xs text-[var(--accent)]">CASE STUDY / {selected.categories.join(' + ')}</span>
+          <button autoFocus onClick={closeCase} aria-label="Fechar case study" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--line)]">
+            <X className={iconClass} aria-hidden="true" />
+          </button>
+        </div>
+        <h2 id="case-title" className="mt-4 text-3xl font-semibold tracking-tight">{selected.title}</h2>
+        <p className="mt-2 text-base text-[var(--muted)]">{selected.subtitle}</p>
+        <div className="my-6 rounded-lg border border-[var(--line)] p-4">
+          <strong className="text-2xl text-[var(--accent)]">{selected.metric}</strong>
+          <p className="mt-1 text-sm text-[var(--muted)]">{selected.metricLabel}</p>
+        </div>
+        {[
+          ['01', 'O problema', selected.problem],
+          ['02', 'Solução & arquitetura', selected.solution],
+          ['03', 'Resultados & avaliação', selected.results],
+        ].map(([n, title, text]) => <section key={n} className="mt-6">
+          <h3 className="text-lg font-semibold"><span className="mr-3 font-mono text-xs text-[var(--accent)]">{n}</span>{title}</h3>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{text}</p>
+        </section>)}
+        {selected.collaboration && <section className="mt-6 rounded-lg border border-[var(--line)] p-4">
+          <h3 className="text-lg font-semibold">Colaboração & créditos</h3>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{selected.collaboration}</p>
+        </section>}
+        <h3 className="mb-3 mt-6 text-lg font-semibold">Stack técnica</h3>
+        <div className="flex flex-wrap gap-2">
+          {selected.stack.map(s => <span key={s} className="rounded border border-[var(--line)] px-3 py-2 text-sm">{s}</span>)}
+        </div>
+        <a href={selected.repository || links.github} {...external} className="mt-7 flex min-h-11 items-center gap-3 text-sm font-semibold text-[var(--accent)]">
+          {selected.repository ? 'Ver repositório do projeto' : 'Explorar perfil no GitHub'}
+          <ArrowRight className={iconClass} aria-hidden="true" />
+        </a>
+      </>}
     </dialog>
   </div>;
 }
