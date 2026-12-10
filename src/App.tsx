@@ -92,16 +92,28 @@ const pillars = [
   { icon: Code2, name: 'Engenharia & Back-end', skills: ['FastAPI', 'Node.js & Express', 'Redis Streams', 'Docker', 'Pytest', 'Git & GitHub', 'Spec-Driven Development'] },
   { icon: ShieldCheck, name: 'Cloud & Governança', skills: ['Google Cloud (GCP)', 'Oracle Cloud (OCI)', 'Linux / Bash', 'LGPD & Anonimização', 'Langfuse'] },
 ];
-const certificates = [
-  ['InsurMinds — Agentes Inteligentes com Redes Generativas', 'I2A2', '72h · 2026'],
-  ['ONE AI FOR TECH — Dados, RAG Avançado, Nivelamento e OCI', 'Alura', '25h + 48h + 18h'],
-  ['Engenharia de Prompt & Introdução ao ML com Python', 'USP / ESALQ', '16h · 2026 · 100% frequência'],
-  ['Ciclo Preparatório do Programa Lighthouse', 'Indicium', '60h · 2026'],
-  ['Desenvolvimento Back-End JavaScript', 'Instituto Federal de Brasília', '200h · 2025'],
-  ['EF SET English Certificate', 'EF SET', 'B1 Intermediate'],
+type LearningItem = { name: string; org: string; detail: string; url?: string };
+const certificates: LearningItem[] = [
+  { name: 'InsurMinds — Agentes Inteligentes com Redes Generativas', org: 'I2A2', detail: '72h · 2026' },
+  { name: 'Oracle Cloud Infrastructure — ONE AI FOR TECH', org: 'Alura', detail: '2026', url: 'https://cursos.alura.com.br/user/jhiosribeiro/degree-oci-one-ai-for-tech-1077988/certificate' },
+  { name: 'Inteligência de Dados e RAG Avançado — ONE AI FOR TECH', org: 'Alura', detail: '2026', url: 'https://cursos.alura.com.br/user/jhiosribeiro/degree-inteligencia-de-dados-e-rag-avancado-one-1077978/certificate' },
+  { name: 'Fundamentos do Mundo da Inteligência Artificial', org: 'Alura', detail: '2026', url: 'https://cursos.alura.com.br/user/jhiosribeiro/degree-comecando-mundo-inteligencia-artificial-888840/certificate' },
+  { name: 'Engenharia de Prompt & Introdução ao ML com Python', org: 'USP / ESALQ', detail: '16h · 2026 · 100% frequência' },
+  { name: 'Desenvolvimento Back-End JavaScript', org: 'Instituto Federal de Brasília', detail: '200h · 2025' },
+  { name: 'EF SET English Certificate', org: 'EF SET', detail: 'C2 Domínio pleno · 74/100 · 2026', url: 'https://cert.efset.org/pt/8TqbHv' },
+];
+const ongoingCourses: LearningItem[] = [
+  { name: 'Engenharia de Agentes de IA em Produção', org: 'I2A2', detail: 'Em andamento', url: 'https://i2a2.org.br/cursos/engenharia-de-agentes-em-producao' },
+  { name: 'EmpreendaIOT', org: 'Instituto HardwareBR', detail: 'Em andamento', url: 'https://hardware.org.br/empreendaiot-inscricao/' },
 ];
 const iconClass = 'h-5 w-5 shrink-0';
 const external = { target: '_blank', rel: 'noopener noreferrer' };
+
+function LearningCard({ item }: { item: LearningItem }) {
+  const content = <><div className="rounded-lg border border-[var(--line)] p-2.5"><Award className={`${iconClass} text-[var(--accent)]`} /></div><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold leading-6 group-hover:text-[var(--accent)]">{item.name}</h3><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{item.org} · {item.detail}</p></div>{item.url && <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />}</>;
+  const className = 'group flex min-h-32 items-start gap-4 border-b border-[var(--line)] py-6';
+  return item.url ? <a href={item.url} {...external} className={className}>{content}</a> : <div className={className}>{content}</div>;
+}
 
 function DataOrbit() {
   const [activeTopic, setActiveTopic] = useState<string | null>(null);
@@ -260,11 +272,16 @@ export default function App() {
         <div><SectionTitle number="02" eyebrow="SOBRE MIM" title="Curiosidade como ponto de partida. Dados como direção." /><p className="mt-6 text-base leading-7 text-[var(--muted)]">Sou Jhiovana Silva Ribeiro, desenvolvedora com foco em Dados, Banco de Dados e Inteligência Artificial Generativa. Gosto de conectar a organização dos dados à construção de soluções que façam sentido para as pessoas.</p><p className="mt-4 text-base leading-7 text-[var(--muted)]">Meu trabalho une engenharia, avaliação e governança: da qualidade na ingestão à explicabilidade dos resultados. Acredito em IA com contexto, responsabilidade e evidências.</p></div>
         <div className="space-y-5">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><GraduationCap className={`${iconClass} mb-4 text-[var(--accent)]`} /><span className="font-mono text-xs text-[var(--muted)]">FORMAÇÃO ACADÊMICA</span><h3 className="mt-2 text-lg font-semibold">Banco de Dados e Armazenamento Big Data</h3><p className="mt-2 text-sm text-[var(--muted)]">Superior de Tecnologia · Centro Universitário IESB</p><div className="mb-2 mt-5 flex justify-between text-xs"><span>80% concluído</span><span>Abril de 2027</span></div><div role="progressbar" aria-label="Graduação concluída" aria-valuenow={80} aria-valuemin={0} aria-valuemax={100} className="h-1.5 rounded-full bg-[var(--line)]"><div className="h-full w-4/5 rounded-full bg-[var(--accent)]" /></div></div>
-          <div className="rounded-xl border border-[var(--line)] p-6"><Sparkles className={`${iconClass} mb-4 text-[var(--accent)]`} /><span className="font-mono text-xs text-[var(--muted)]">EXPERIÊNCIA PRÁTICA</span><h3 className="mt-2 text-lg font-semibold">Residência em Inteligência Artificial</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Instituto Eldorado & Universidade de Brasília (UnB)<br />PBIA · Ministério da Ciência, Tecnologia e Inovação</p></div>
+          <div className="rounded-xl border border-[var(--line)] p-6"><Sparkles className={`${iconClass} mb-4 text-[var(--accent)]`} /><span className="font-mono text-xs text-[var(--muted)]">EXPERIÊNCIA PRÁTICA</span><h3 className="mt-2 text-lg font-semibold">Residência em Inteligência Artificial</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Instituto Eldorado & Universidade de Brasília (UnB)<br />PBIA · Ministério da Ciência, Tecnologia e Inovação</p><div className="mb-2 mt-5 flex justify-between text-xs"><span>48% concluído</span><span>Abril de 2027</span></div><div role="progressbar" aria-label="Período da residência concluído" aria-valuenow={48} aria-valuemin={0} aria-valuemax={100} className="h-1.5 rounded-full bg-[var(--line)]"><div className="h-full w-[48%] rounded-full bg-[var(--accent)]" /></div></div>
         </div>
       </section>
       <section id="habilidades" data-nav="Habilidades" className="scroll-mt-24 border-t border-[var(--line)] py-16"><SectionTitle number="03" eyebrow="CAIXA DE FERRAMENTAS" title="Uma stack. Muitas possibilidades." description="Tecnologias que conectam dados confiáveis a aplicações inteligentes." /><div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{pillars.map(p => <div key={p.name} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5"><p.icon className="mb-5 h-6 w-6 text-[var(--accent)]" /><h3 className="mb-5 text-base font-semibold">{p.name}</h3><div className="flex flex-wrap gap-2">{p.skills.map(s => <span key={s} className="rounded-md border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--muted)]">{s}</span>)}</div></div>)}</div></section>
-      <section id="certificacoes" data-nav="Certificações" className="scroll-mt-24 border-t border-[var(--line)] py-16"><div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle number="04" eyebrow="APRENDIZADO CONTÍNUO" title="Conhecimento em movimento." /><a href={links.certificates} {...external} className="flex min-h-11 items-center gap-2 text-sm text-[var(--accent)]">Ver todos os certificados <ArrowUpRight className={iconClass} /></a></div><div className="mt-8 grid gap-x-8 md:grid-cols-2">{certificates.map(([name, org, date]) => <a key={name} href={links.certificates} {...external} className="group flex min-h-32 items-start gap-4 border-b border-[var(--line)] py-6"><div className="rounded-lg border border-[var(--line)] p-2.5"><Award className={`${iconClass} text-[var(--accent)]`} /></div><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold leading-6 group-hover:text-[var(--accent)]">{name}</h3><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{org} · {date}</p></div><ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted)]" /></a>)}</div></section>
+      <section id="certificacoes" data-nav="Certificações" className="scroll-mt-24 border-t border-[var(--line)] py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle number="04" eyebrow="APRENDIZADO CONTÍNUO" title="Conhecimento em movimento." /><a href={links.certificates} {...external} className="flex min-h-11 items-center gap-2 text-sm text-[var(--accent)]">Ver todos os certificados <ArrowUpRight className={iconClass} /></a></div>
+        <div className="mt-8 grid gap-x-8 md:grid-cols-2">{certificates.map(item => <LearningCard key={item.name} item={item} />)}</div>
+        <h3 className="mt-12 font-mono text-xs tracking-wider text-[var(--muted)]">CURSOS EM ANDAMENTO</h3>
+        <div className="mt-2 grid gap-x-8 md:grid-cols-2">{ongoingCourses.map(item => <LearningCard key={item.name} item={item} />)}</div>
+      </section>
       <section id="contato" className="mb-14 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center md:py-16"><span className="font-mono text-xs tracking-widest text-[var(--accent)]">VAMOS CONSTRUIR ALGO RELEVANTE?</span><h2 className="mx-auto mt-5 max-w-2xl text-4xl font-medium leading-tight tracking-tight md:text-5xl">A próxima conexão pode<br />gerar um grande <span className="font-serif italic text-[var(--accent)]">impacto.</span></h2><p className="mx-auto mt-5 max-w-lg text-base leading-7 text-[var(--muted)]">Aberta a oportunidades, colaborações e boas conversas sobre dados e inteligência artificial.</p><div className="mt-7 flex flex-wrap justify-center gap-3"><a href={links.linkedin} {...external} className="flex min-h-12 items-center gap-4 rounded-lg bg-[var(--ink)] px-6 text-sm text-[var(--bg)]"><Linkedin className={iconClass} /> Conversar no LinkedIn <ArrowUpRight className="h-4 w-4" /></a><a href={links.github} {...external} className="flex min-h-12 items-center gap-3 rounded-lg border border-[var(--line)] px-5 text-sm"><Github className={iconClass} /> GitHub</a></div></section>
     </main>
     <footer className="border-t border-[var(--line)]"><div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[var(--muted)] lg:px-10"><p>© {new Date().getFullYear()} Jhiovana Ribeiro. Feito com propósito.</p><span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[var(--accent)]" /> Dados. Código. Impacto.</span><a href="#inicio" className="flex min-h-11 items-center gap-2">Voltar ao topo <ArrowUpRight className="h-4 w-4" /></a></div></footer>
