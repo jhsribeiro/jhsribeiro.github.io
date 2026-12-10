@@ -38,9 +38,9 @@
 
 .orbit-track {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  stroke-opacity: .2;
+  stroke: color-mix(in srgb, var(--ink) 72%, var(--accent));
+  stroke-width: 1.7;
+  stroke-opacity: .42;
   transform-origin: 235px 222px;
   transition: stroke .3s ease, stroke-opacity .3s ease, stroke-width .3s ease;
   will-change: transform;
@@ -87,8 +87,8 @@
 .data-orbit[data-active='ia'] .orbit-ia,
 .data-orbit[data-active='engenharia'] .orbit-engenharia {
   stroke: var(--accent);
-  stroke-opacity: .8;
-  stroke-width: 1.8;
+  stroke-opacity: .95;
+  stroke-width: 2.5;
   animation-duration: 5s;
 }
 
@@ -104,13 +104,13 @@
 }
 
 .data-orbit:not([data-active='none']) .orbit-track:not(.orbit-placeholder) {
-  stroke-opacity: .1;
+  stroke-opacity: .22;
 }
 
 .data-orbit[data-active='dados'] .orbit-dados,
 .data-orbit[data-active='ia'] .orbit-ia,
 .data-orbit[data-active='engenharia'] .orbit-engenharia {
-  stroke-opacity: .8;
+  stroke-opacity: .95;
 }
 
 @media (prefers-reduced-motion: reduce) {
