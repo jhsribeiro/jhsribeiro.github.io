@@ -104,7 +104,14 @@ const iconClass = 'h-5 w-5 shrink-0';
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 function DataOrbit() {
-  return <div className="relative mx-auto w-full max-w-[470px] aspect-square" aria-label="Ilustração de conexões entre dados, engenharia e inteligência artificial" role="img">
+  const [activeTopic, setActiveTopic] = useState<string | null>(null);
+  const topics = [
+    { id: 'dados', label: 'DADOS', position: 'left-[6%] top-[20%]', icon: Database },
+    { id: 'ia', label: 'IA GENERATIVA', position: 'right-[-1%] top-[45%]', icon: Sparkles },
+    { id: 'engenharia', label: 'ENGENHARIA', position: 'left-[19%] bottom-[9%]', icon: Code2 },
+  ];
+
+  return <div className="data-orbit relative mx-auto aspect-square w-full max-w-[470px]" data-active={activeTopic ?? 'none'}>
     <svg viewBox="0 0 460 460" className="h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".18" /></pattern>
@@ -114,21 +121,53 @@ function DataOrbit() {
       </defs>
       <rect width="460" height="460" fill="url(#dots)" />
       <g fill="none" stroke="currentColor" strokeOpacity=".17">
-        <circle cx="235" cy="222" r="133" strokeDasharray="3 6" /><circle cx="235" cy="222" r="192" />
-        <ellipse cx="235" cy="222" rx="204" ry="85" transform="rotate(-35 235 222)" />
-        <ellipse cx="235" cy="222" rx="194" ry="76" transform="rotate(39 235 222)" />
+        <circle cx="235" cy="222" r="133" strokeDasharray="3 6" />
+        <circle cx="235" cy="222" r="192" />
         <path d="M235 20V425M30 222H440" strokeDasharray="3 7" />
       </g>
-      <circle cx="235" cy="222" r="85" fill="#e8723c" opacity=".1" />
-      <circle cx="235" cy="222" r="77" fill="url(#orb)" />
-      <g clipPath="url(#orbClip)"><circle cx="235" cy="222" r="77" fill="url(#orbGrid)" /><g fill="none" stroke="#9d3f20" strokeWidth=".6" opacity=".5"><ellipse cx="235" cy="222" rx="37" ry="77" /><ellipse cx="235" cy="222" rx="61" ry="77" /><ellipse cx="235" cy="222" rx="77" ry="30" /><ellipse cx="235" cy="222" rx="77" ry="57" /></g></g>
-      <g fill="#d45a30"><circle cx="81" cy="334" r="5" /><circle cx="400" cy="118" r="4" /><circle cx="346" cy="379" r="4" /></g>
+      <g className="orbit-track orbit-dados">
+        <ellipse cx="235" cy="222" rx="204" ry="85" transform="rotate(-35 235 222)" />
+        <circle className="orbit-electron" cx="67" cy="337" r="5" />
+      </g>
+      <g className="orbit-track orbit-ia">
+        <ellipse cx="235" cy="222" rx="194" ry="76" transform="rotate(39 235 222)" />
+        <circle className="orbit-electron" cx="388" cy="99" r="5" />
+      </g>
+      <g className="orbit-track orbit-engenharia">
+        <ellipse cx="235" cy="222" rx="181" ry="104" transform="rotate(78 235 222)" />
+        <circle className="orbit-electron" cx="273" cy="399" r="5" />
+      </g>
+      <g className="orbit-core">
+        <circle cx="235" cy="222" r="85" fill="#e8723c" opacity=".1" />
+        <circle cx="235" cy="222" r="77" fill="url(#orb)" />
+        <g clipPath="url(#orbClip)">
+          <circle cx="235" cy="222" r="77" fill="url(#orbGrid)" />
+          <g className="orbit-globe-grid" fill="none" stroke="#9d3f20" strokeWidth=".6" opacity=".5">
+            <ellipse cx="235" cy="222" rx="37" ry="77" />
+            <ellipse cx="235" cy="222" rx="61" ry="77" />
+            <ellipse cx="235" cy="222" rx="77" ry="30" />
+            <ellipse cx="235" cy="222" rx="77" ry="57" />
+          </g>
+        </g>
+      </g>
     </svg>
-    {[['DADOS', 'left-[6%] top-[20%]', Database], ['IA GENERATIVA', 'right-[-1%] top-[45%]', Sparkles], ['ENGENHARIA', 'left-[19%] bottom-[9%]', Code2]].map(([label, position, Icon]) => {
-      const Symbol = Icon as typeof Database;
-      return <div key={String(label)} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-3 shadow-sm`}><Symbol className="h-4 w-4 text-[var(--accent)]" /><span className="font-mono text-xs tracking-wider">{String(label)}</span></div>;
+    {topics.map(({ id, label, position, icon: Symbol }) => {
+      return <button
+        key={id}
+        type="button"
+        aria-pressed={activeTopic === id}
+        onMouseEnter={() => setActiveTopic(id)}
+        onMouseLeave={() => setActiveTopic(null)}
+        onFocus={() => setActiveTopic(id)}
+        onBlur={() => setActiveTopic(null)}
+        className={`orbit-topic absolute ${position} flex min-h-11 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-[var(--ink)] shadow-sm`}
+      >
+        <Symbol className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+        <span className="font-mono text-xs tracking-wider">{label}</span>
+      </button>;
     })}
     <span className="absolute right-4 top-2 font-mono text-xs text-[var(--muted)]">IDEIAS → IMPACTO</span>
+    <span className="sr-only" aria-live="polite">{activeTopic ? `Tópico em destaque: ${topics.find(topic => topic.id === activeTopic)?.label}` : 'Visualização animada de dados, inteligência artificial e engenharia'}</span>
   </div>;
 }
 
